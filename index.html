@@ -1,0 +1,118 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aufstieg"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json"><title>Aufstieg: Training &amp; Ernährung</title>
+<meta name="claude:search" content="Deutsche Fitness-App im Rollenspiel-Stil. Trainingspläne und Muskelgruppen wählen, Gewicht und Wiederholungen eintragen, Essen mit Kalorien und Eiweiß zählen, Rezeptideen ansehen. Mit Leveln, Rängen und Tagesquests.">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1fb;--p:#fff;--t:#141a33;--m:#59618a;--l:#c9d0ee;--a:#3a4fe0;--g:#0b7f70;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#090d1f;--p:#111834;--t:#e8ecff;--m:#98a3d0;--l:#2b376b;--a:#7d8cff;--g:#48d9c2}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#090d1f;--p:#111834;--t:#e8ecff;--m:#98a3d0;--l:#2b376b;--a:#7d8cff;--g:#48d9c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 -apple-system,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:14px 14px 90px}
+h1,h2,h3,.big{font-family:'Chakra Petch',system-ui,sans-serif;margin:0}h2{font-size:1.15rem;margin:18px 0 8px}
+.win{background:var(--p);border:1px solid var(--a);box-shadow:inset 0 0 0 3px var(--p),inset 0 0 0 4px var(--l);padding:14px;margin-bottom:10px}
+.card{background:var(--p);border:1px solid var(--l);border-radius:10px;padding:12px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>.grow{flex:1;min-width:0}
+small,.m{color:var(--m)}
+button,input,select{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:9px 11px;min-height:42px}
+input,select{width:100%}button{cursor:pointer}button.on,button.go{background:var(--a);border-color:var(--a);color:var(--bg);font-weight:600}
+.f{flex:1;min-width:80px}label{font-size:.8rem;color:var(--m)}
+.bar{height:9px;background:var(--l);border-radius:5px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--g)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--p);border-top:1px solid var(--a);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0}a{color:var(--a)}
+</style></head><body><main id="app">Lädt deine Daten …</main><nav id="nav"></nav>
+<script>
+const X=(n,z,h)=>({n,z,h});
+const EX={
+Brust:[X("Bankdrücken","4×6–8","Schulterblätter nach hinten, Stange zur unteren Brust"),X("Schrägbankdrücken","3×8–10","Bank auf 30°"),X("Butterfly","3×10–12","Ellbogen leicht gebeugt"),X("Liegestütze","3×8–15","Körper bleibt eine Linie")],
+Rücken:[X("Klimmzüge / Latzug","4×6–10","Ellbogen Richtung Hüfte ziehen"),X("Langhantelrudern","3×8–10","Rücken gerade"),X("Kabelrudern","3×10–12","Nicht mit Schwung"),X("Face Pulls","3×12–15","Zum Gesicht, Daumen nach hinten")],
+Beine:[X("Kniebeugen","4×6–8","Knie in Richtung der Fußspitzen"),X("Romanian Deadlift","3×8–10","Hüfte nach hinten, Stange nah am Bein"),X("Beinpresse","3×10–12","Unterer Rücken bleibt am Polster"),X("Beinbeuger","3×10–12","Langsam ablassen"),X("Ausfallschritte","3×10 je Seite","Aufrechter Oberkörper"),X("Wadenheben","3×12–15","Volle Bewegung")],
+Schultern:[X("Schulterdrücken","3×8–10","Rumpf anspannen"),X("Seitheben","3×12–15","Bis Schulterhöhe")],
+Arme:[X("Bizeps-Curls","3×10–12","Ellbogen am Körper"),X("Hammercurls","3×10–12","Daumen oben"),X("Trizepsdrücken am Kabel","3×10–12","Nur die Unterarme bewegen")],
+Core:[X("Plank","3× max. Sek.","Sekunden bei Wdh. eintragen"),X("Crunches","3×10–15","Langsam"),X("Beinheben","3×8–12","Lendenwirbel am Boden")],
+Mobilität:[X("Cat-Cow","2×10","Im Atemrhythmus"),X("World’s Greatest Stretch","2×5 je Seite","Ausfallschritt mit Rotation"),X("90/90 Hüftrotation","2×8","Aufrecht sitzen"),X("Schulterkreisen mit Band","2×10","Arme gestreckt"),X("Tiefe Hocke halten","3×30 Sek.","Fersen am Boden")]};
+const PLAN={"Plan: Push":["Bankdrücken","Schrägbankdrücken","Schulterdrücken","Butterfly","Seitheben","Trizepsdrücken am Kabel"],"Plan: Pull":["Klimmzüge / Latzug","Langhantelrudern","Kabelrudern","Face Pulls","Bizeps-Curls","Hammercurls"],"Plan: Beine":["Kniebeugen","Romanian Deadlift","Beinpresse","Beinbeuger","Wadenheben","Plank"],"Plan: Ganzkörper":["Kniebeugen","Bankdrücken","Langhantelrudern","Romanian Deadlift","Schulterdrücken","Plank"]};
+const ALL=Object.values(EX).flat();
+// kcal, Eiweiß, Kohlenhydrate, Fett je 100 g (Richtwerte)
+const FOOD={"Haferflocken":[370,13,59,7],"Magerquark":[68,12,4,0.2],"Skyr":[63,11,4,0.2],"Milch 1,5 %":[47,3.4,4.9,1.5],"Ei":[140,12.5,1,10],"Hähnchenbrust roh":[105,23,0,1.2],"Rinderhack roh":[210,20,0,14],"Lachs roh":[200,20,0,13],"Thunfisch im Saft":[105,25,0,1],"Tofu":[130,14,2,7],"Linsen gekocht":[115,9,17,0.5],"Kichererbsen Dose":[130,7,17,2.5],"Reis gekocht":[130,2.7,28,0.3],"Nudeln gekocht":[150,5.5,30,1],"Kartoffeln gekocht":[75,2,16,0.1],"Vollkornbrot":[220,8,39,2],"Banane":[93,1,20,0.2],"Apfel":[55,0.3,12,0.2],"Brokkoli":[34,3,3,0.4],"Olivenöl":[880,0,0,100],"Erdnussmus":[620,26,12,50],"Gouda":[350,25,0,28],"Whey-Pulver":[380,78,7,5]};
+const R=(n,art,k,p,c,f,z,q)=>({n,art,k,p,c,f,z,q});
+const REC=[R("Beeren-Quark-Porridge","Frühstück",450,35,55,8,"60 g Haferflocken, 250 g Magerquark, Beeren, Honig. Hafer kurz aufkochen, Quark unterheben.","protein porridge quark"),
+R("Gemüse-Omelett mit Brot","Frühstück",480,30,32,25,"3 Eier, Paprika, Spinat, 1 Scheibe Vollkornbrot.","gemüse omelett"),
+R("Hähnchen-Reis-Bowl","Hauptgericht",620,48,70,14,"150 g Hähnchen, 200 g gekochter Reis, Brokkoli, Sojasauce.","hähnchen reis bowl"),
+R("Lachs mit Ofengemüse","Hauptgericht",580,36,40,29,"150 g Lachs, Kartoffeln und Gemüse, 25 Min. bei 200 °C.","lachs ofengemüse"),
+R("Rotes Linsen-Curry","Vegetarisch",540,25,70,16,"Rote Linsen, Kokosmilch light, Tomaten, Spinat, Currypaste.","rotes linsen curry"),
+R("Tofu-Gemüse-Pfanne","Vegetarisch",510,30,48,21,"200 g Tofu scharf anbraten, Gemüse und Reis dazu.","tofu gemüse pfanne"),
+R("Chili con Carne","Hauptgericht",590,42,45,24,"Rinderhack, Kidneybohnen, Mais, Tomaten. Gut zum Vorkochen.","chili con carne"),
+R("Thunfisch-Kichererbsen-Salat","Schnell",420,38,30,14,"1 Dose Thunfisch, Kichererbsen, Gurke, Tomate, Zitrone.","thunfisch kichererbsen salat"),
+R("Skyr-Bowl mit Nüssen","Schnell",330,30,28,10,"250 g Skyr, Banane, 15 g Nüsse.","skyr bowl")];
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const num=id=>parseFloat(($(id).value||"").replace(",","."))||0;
+const neu=age=>({days:{},prof:{kcal:2400,p:130,age}}),minor=()=>!(prof.age>=18);let who=0,names=["Ich","Bruder 24","Bruder 15"],P=[neu(27),neu(24),neu(15)],days={},prof={kcal:2400,p:130},tab="Training",cat="Plan: Ganzkörper",open="",rf="Alle",col=null,ready=false,note="",chain=Promise.resolve();
+const OPT={sex:["Mann","Frau"],akt:["Wenig Bewegung","Mäßig aktiv","Sehr aktiv"],ziel:["Muskelaufbau","Abnehmen","Kraft","Fit bleiben"],erf:["Einsteiger","Fortgeschritten"]};
+const bmi=x=>x.kg/(x.cm/100)**2;
+function calc(x){const w=Math.min(x.kg,27*(x.cm/100)**2);x.p=Math.round(w*(x.ziel=="Abnehmen"?1.8:1.6));if(x.age<18)return;
+ const bmr=10*x.kg+6.25*x.cm-5*x.age+(x.sex=="Mann"?5:-161);let k=bmr*[1.4,1.6,1.8][OPT.akt.indexOf(x.akt)];
+ if(x.ziel=="Muskelaufbau")k+=250;if(x.ziel=="Abnehmen"&&bmi(x)>=18.5)k=Math.max(bmr,k-400);x.kcal=Math.round(k/10)*10}
+function tipp(){if(!prof.kg)return"";if(minor()||prof.erf=="Einsteiger"||prof.tage<4)return"Plan: Ganzkörper";
+ const n=Object.entries(days).filter(([k,d])=>k<iso(new Date())&&d.s.length).length;return["Plan: Push","Plan: Pull","Plan: Beine"][n%3]}
+function satz(e){if(EX.Mobilität.includes(e)||EX.Core.includes(e))return e.z;if(minor())return"3×8–12";const haupt=e.z.startsWith("4×")||e.n=="Romanian Deadlift";
+ let z=e.z;if(prof.ziel=="Kraft"&&haupt)z="4×4–6";if(prof.ziel=="Abnehmen")z="3×10–15";return prof.erf=="Einsteiger"?z.replace("4×","3×"):z}
+const rang=()=>names.map((n,i)=>{let p=0;for(let k=0;k<7;k++){const d=new Date();d.setDate(d.getDate()-k);const x=P[i]?.days[iso(d)];if(x)p+=Math.min(15,x.s.length)*10+(done(x)[1]?30:0)}return[n,p]}).sort((a,b)=>b[1]-a[1]);
+const day=()=>days[iso(new Date())]||(days[iso(new Date())]={s:[],f:[]});
+function save(id,data){const copy=JSON.parse(JSON.stringify(data));P[who]={days,prof};if(who&&id!="leute")id="u"+who+"-"+id;
+ if(col){chain=chain.then(()=>col.doc(id).set(copy)).catch(()=>{note="Speichern fehlgeschlagen. Bitte Verbindung prüfen und erneut eintragen.";render()})}
+ else try{localStorage.setItem("aufstieg",JSON.stringify({P,names}))}catch(e){note="Dieser Browser speichert nichts."}}
+const saveDay=()=>save("d"+iso(new Date()),day());
+const done=d=>[d.s.length>=9,d.s.some(s=>EX.Mobilität.some(e=>e.n==s.e)),minor()?d.f.length>0:d.f.reduce((a,x)=>a+x.p,0)>=prof.p];
+function stats(){let xp=0;for(const d of Object.values(days))xp+=d.s.length*10+d.f.length*5+done(d).filter(Boolean).length*30;
+ const lv=Math.floor(Math.sqrt(xp/60))+1,rank="EDCBAS"[Math.min(5,Math.floor((lv-1)/5))],a=60*(lv-1)**2,b=60*lv**2;
+ let streak=0,d=new Date();if(!days[iso(d)]?.s.length)d.setDate(d.getDate()-1);while(days[iso(d)]?.s.length){streak++;d.setDate(d.getDate()-1)}
+ return{xp,lv,rank,pct:(xp-a)/(b-a)*100,rest:b-xp,streak}}
+const bar=(v,max)=>`<div class="bar"><i style="width:${Math.min(100,v/max*100||0)}%"></i></div>`;
+const chips=(list,sel,act)=>`<div class="row">${list.map(c=>`<button class="${c==sel?"on":""}" data-a="${act}" data-v="${c}">${c}</button>`).join("")}</div>`;
+function por(r){if(!prof.kg||prof.age<18)return{...r,m:1};const teil=r.art=="Schnell"||r.art=="Frühstück"?.25:.33,m=Math.round(Math.min(1.5,Math.max(.75,prof.kcal*teil/r.k))*4)/4;
+ return{...r,m,k:Math.round(r.k*m),p:Math.round(r.p*m),c:Math.round(r.c*m),f:Math.round(r.f*m)}}
+const V={
+Training(){const names=PLAN[cat]||EX[cat].map(e=>e.n);
+ return(minor()?'<div class="win">Trainiere mit Anleitung. Saubere Technik zählt, keine Maximalversuche. Bei Schmerzen aufhören.</div>':"")+(prof.kg?`<div class="win">Für dich empfohlen: <b>${tipp()}</b><br><small>${prof.tage}× pro Woche, Ziel ${prof.ziel}</small></div>`:`<div class="win">Trag unter „Status“ deine Werte ein, dann passt sich dein Plan an.</div>`)+`<h2>Trainingsplan</h2>${chips(Object.keys(PLAN),cat,"cat")}<h2>Muskelgruppe</h2>${chips(Object.keys(EX),cat,"cat")}<h2>${cat}</h2>`+names.map(n=>{const e=ALL.find(x=>x.n==n),sets=day().s.map((s,i)=>({...s,i})).filter(s=>s.e==n);
+ let last,best=0;for(const k of Object.keys(days).sort()){for(const s of days[k].s)if(s.e==n){best=Math.max(best,s.kg);if(k<iso(new Date()))last={...s,k}}}
+ const pre=sets.at(-1)||last||{kg:"",r:""};
+ return`<div class="card"><div class="row" data-a="open" data-v="${n}" role="button" tabindex="0"><div class="grow"><h3>${n}</h3><small>Ziel ${satz(e)}</small></div><span class="big">${sets.length?sets.length+" ✓":open==n?"−":"+"}</span></div>`+(open==n?`<p class="m">${e.h}.${last?`<br>Zuletzt (${last.k.split("-").reverse().join(".")}): ${last.kg} kg × ${last.r}`:""}${best&&!minor()?`<br>Bestgewicht: ${best} kg`:""}</p>
+ ${sets.map((s,j)=>`<div class="row"><span class="grow">Satz ${j+1}: <b>${s.kg} kg × ${s.r}</b></span><button data-a="dels" data-v="${s.i}" aria-label="Satz löschen">✕</button></div>`).join("")}
+ <div class="row"><label class="f">Gewicht (kg)<input id="kg" inputmode="decimal" value="${pre.kg}"></label><label class="f">Wdh.<input id="rp" inputmode="numeric" value="${pre.r}"></label></div><p><button class="go" data-a="set" data-v="${n}">Satz speichern</button></p>`:"")+`</div>`}).join("")},
+Essen(){const f=day().f,sum=k=>Math.round(f.reduce((a,x)=>a+x[k],0));
+ const line=(l,k,z,u)=>`<div class="row"><b class="grow">${l}</b><span>${sum(k)} / ${z} ${u}</span></div>${bar(sum(k),z)}<small>${z>sum(k)?`Noch ${z-sum(k)} ${u} bis zum Ziel`:`Ziel erreicht (+${sum(k)-z} ${u})`}</small>`;
+ return`<h2>Heute</h2><div class="win">${minor()?`<p>Iss regelmäßig, abwechslungsreich und bis du satt bist. Für dich gibt es kein Kalorienziel.</p>Eiweiß ${sum("p")} g`:line("Kalorien","k",prof.kcal,"kcal")+"<br><br>"+line("Eiweiß","p",prof.p,"g")}<p>Kohlenhydrate ${sum("c")} g, Fett ${sum("f")} g</p></div>
+ <div class="card"><h3>Lebensmittel</h3><div class="row"><select id="fn">${Object.keys(FOOD).map(n=>`<option>${n}</option>`).join("")}</select><label class="f">Menge (g)<input id="fg" inputmode="decimal" value="100"></label><button class="go" data-a="food">Eintragen</button></div></div>
+ <div class="card"><h3>Eigenes Essen</h3><small>Werte von der Packung, für deine gegessene Menge</small><input id="on" placeholder="Name"><div class="row">${[["ok","kcal"],["op","Eiweiß g"],["oc","Kohlenh. g"],["of","Fett g"]].map(([i,l])=>`<label class="f">${l}<input id="${i}" inputmode="decimal"></label>`).join("")}</div><p><button class="go" data-a="own">Eintragen</button></p></div>
+ ${f.map((x,i)=>`<div class="card row"><span class="grow">${esc(x.n)}<br><small>${Math.round(x.k)} kcal, ${Math.round(x.p)} g Eiweiß, ${Math.round(x.c)} g KH, ${Math.round(x.f)} g Fett</small></span><button data-a="delf" data-v="${i}" aria-label="Eintrag löschen">✕</button></div>`).join("")||'<p class="m">Noch nichts eingetragen. Wähle oben dein erstes Lebensmittel.</p>'}`},
+Rezepte(){return`<h2>Rezeptideen</h2>${chips(["Alle","Frühstück","Hauptgericht","Vegetarisch","Schnell"],rf,"rf")}<p><small>Nährwerte sind grob geschätzt.${prof.kg?" Portionen und Reihenfolge sind an dein Profil angepasst. Die Zutatenmengen mit dem Faktor multiplizieren.":""}</small></p>`+REC.map((r,i)=>[por(r),i]).sort(([a],[b])=>!prof.kg?0:prof.ziel=="Abnehmen"?b.p/b.k-a.p/a.k:b.p-a.p).map(([r,i])=>rf=="Alle"||r.art==rf?`<div class="card"><h3>${r.n}</h3><small>ca. ${r.k} kcal, ${r.p} g Eiweiß${prof.kg?`, deine Portion: ${r.m}-fach`:""}</small><p>${r.z}</p><div class="row"><button data-a="rec" data-v="${i}">Als gegessen eintragen</button><a href="https://www.chefkoch.de/rs/s0/${encodeURIComponent(r.q)}/Rezepte.html" target="_blank" rel="noopener">Varianten bei Chefkoch suchen</a></div></div>`:"").join("")},
+Status(){const s=stats(),q=done(day());
+ return`<div class="card"><h3>Rangliste, letzte 7 Tage</h3>${rang().map(([n,p],i)=>`<div class="row"><b class="grow">${i+1}. ${n}</b>${p} Punkte</div>`).join("")}<p><small>10 Punkte je Satz (höchstens 15 pro Tag), 30 für Mobilität. Gewichte und Essen zählen nicht.</small></p><button data-a="add">Person hinzufügen</button></div><div class="win"><div class="row"><div class="grow"><h1>Level ${s.lv}</h1><small>${s.xp} XP, noch ${s.rest} bis zum Aufstieg</small></div><div class="big" style="font-size:3rem;color:var(--a)">${s.rank}</div></div>${bar(s.pct,100)}Serie: ${s.streak} Trainingstage in Folge</div>
+ <div class="win"><h3>Tagesquest (je 30 XP)</h3>${[`9 Sätze trainieren (${Math.min(9,day().s.length)}/9)`,"1 Mobilitätssatz",minor()?"1 Mahlzeit eingetragen":"Eiweißziel erreichen"].map((t,i)=>`<p>${q[i]?"✅":"⬜"} ${t}</p>`).join("")}<small>Ruhetage gehören dazu. Eine unterbrochene Serie kostet keine XP.</small></div>
+ <div class="card"><h3>Deine Werte</h3><label>Name<input id="x_name" maxlength="16" value="${names[who]}"></label><div class="row">${[["kg","Gewicht kg"],["cm","Größe cm"],["age","Alter"],["tage","Trainingstage/Woche"]].map(([k,l])=>`<label class="f">${l}<input id="x_${k}" inputmode="decimal" value="${prof[k]||""}"></label>`).join("")}</div>${[["sex","Geschlecht"],["akt","Alltag inkl. Training"],["ziel","Ziel"],["erf","Erfahrung"]].map(([k,l])=>`<label>${l}<select id="x_${k}">${OPT[k].map(o=>`<option ${prof[k]==o?"selected":""}>${o}</option>`).join("")}</select></label>`).join("")}<p><button class="go" data-a="prof">Werte speichern und anpassen</button></p><small>Die Berechnung ist eine Schätzung und ersetzt keine ärztliche oder ernährungsfachliche Beratung.</small></div>
+ <div class="card" ${minor()?"hidden":""}><h3>Dein Tagesziel</h3><div class="row"><label class="f">Kalorien<input id="zk" inputmode="numeric" value="${prof.kcal}"></label><label class="f">Eiweiß g<input id="zp" inputmode="numeric" value="${prof.p}"></label></div><p><button class="go" data-a="goal">Ziel speichern</button></p><small>Wird aus deinen Werten berechnet. Du kannst es hier auch selbst ändern.</small></div>`}};
+function render(){if(!ready)return;$("#app").innerHTML=(note?`<p class="win">${note}</p>`:"")+chips(names,names[who],"who")+V[tab]();
+ $("#nav").innerHTML=["Training","Essen","Rezepte","Status"].map(t=>`<button class="${t==tab?"on":""}" data-a="tab" data-v="${t}">${t}</button>`).join("")}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const{a,v}=b.dataset;note="";
+ if(a=="who"){who=names.indexOf(v);({days,prof}=P[who]);cat=tipp()||"Plan: Ganzkörper";open=""}
+ if(a=="add"){let i=names.length+1;while(names.includes("Person "+i))i++;names.push("Person "+i);P.push(neu());save("leute",{n:names});note="Person angelegt. Oben auswählen und Werte eintragen."}
+ if(a=="tab"){tab=v;scrollTo(0,0)}if(a=="cat"){cat=v;open=""}if(a=="open")open=open==v?"":v;if(a=="rf")rf=v;
+ if(a=="set"){const r=num("#rp"),kg=num("#kg");if(r>0&&kg>=0){day().s.push({e:v,kg,r});saveDay()}else note="Bitte Wiederholungen eintragen."}
+ if(a=="dels"){day().s.splice(+v,1);saveDay()}if(a=="delf"){day().f.splice(+v,1);saveDay()}
+ if(a=="food"){const n=$("#fn").value,g=num("#fg"),[k,p,c,f]=FOOD[n].map(x=>x*g/100);if(g>0){day().f.push({n:n+", "+g+" g",k,p,c,f});saveDay()}}
+ if(a=="own"){const x={n:$("#on").value||"Eigenes Essen",k:num("#ok"),p:num("#op"),c:num("#oc"),f:num("#of")};if(x.k>0){day().f.push(x);saveDay()}else note="Bitte Kalorien eintragen."}
+ if(a=="rec"){const r=por(REC[v]);day().f.push({n:r.n,k:r.k,p:r.p,c:r.c,f:r.f});saveDay();note=esc(r.n)+" wurde eingetragen."}
+ if(a=="prof"){const nm=$("#x_name").value.replace(/[<>&"']/g,"").trim();if(nm&&!names.includes(nm)){names[who]=nm;save("leute",{n:names})}const x={...prof};for(const k of ["kg","cm","age","tage"])x[k]=num("#x_"+k);for(const k in OPT)x[k]=$("#x_"+k).value;
+  if(x.kg>0&&x.cm>0&&x.age>0&&x.tage>0){calc(x);prof=x;save("profil",prof);cat=tipp();open="";note=x.age<18?"Gespeichert. Unter 18 berechnet die App keine Kalorien. Bitte besprich das mit Eltern oder Arzt.":"Gespeichert. Plan, Ziele und Portionen sind angepasst."}else note="Bitte Gewicht, Größe, Alter und Trainingstage ausfüllen."}
+ if(a=="goal"){prof={...prof,kcal:num("#zk")||prof.kcal,p:num("#zp")||prof.p};save("profil",prof);note="Ziel gespeichert."}
+ render()});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.getAttribute("role")=="button")e.target.click()});
+(async()=>{try{const c=window.claude,db=c&&await c.use("db"),user=c&&await c.use("user");
+ if(db&&user){const mine=db.collection("data/users/"+await user.id()),snap=await mine.get();
+  snap.docs.forEach(d=>{const x=JSON.parse(JSON.stringify(d.data()));if(d.id=="leute"){names=x.n;return}const m=d.id.match(/^(?:u(\d+)-)?(.*)$/),i=+m[1]||0,q=P[i]||(P[i]=neu());if(m[2]=="profil")q.prof={...q.prof,...x};else q.days[m[2].slice(1)]=x});col=mine}
+ else{try{const x=JSON.parse(localStorage.getItem("aufstieg"));if(x){if(x.P){P=x.P;names=x.names}else P[0]={days:x.days,prof:{...P[0].prof,...x.prof}}}}catch(e){}note="Deine Einträge werden nur auf diesem Gerät gespeichert."}
+ names.forEach((n,i)=>P[i]=P[i]||neu());({days,prof}=P[0]);cat=tipp()||cat;ready=true;render()}catch(e){$("#app").textContent="Deine Daten konnten nicht geladen werden. Bitte Seite neu laden, damit nichts überschrieben wird."}})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
